@@ -17,6 +17,13 @@
 -- HISTORIAL — ya ejecutado en producción
 -- ════════════════════════════════════════════════════════════
 
+-- ── HECHO (2026-12-01, verificado por REST)  migration_directivo_proyectos.sql ──
+--             Panel directivo de proyectos: seis tablas en ejecutivo.* (solo
+--             service_role) y el bucket privado «directivo». La carga de Ley del
+--             Árbol va FUERA del repo (directivo_proyectos/). Probada dos veces en
+--             PGlite. Verificado: 53 puntos y 16 documentos, la llave anon recibe
+--             401 en las seis tablas y el bucket no es público.
+
 -- ── HECHO (2026-11-20, verificado por REST)  migration_cuentas_cobro_enlace.sql ─────────────
 --             Enlace público /cuenta-cobro?c=<clave> para operarios y
 --             contratistas sin correo: people.personas.email deja de ser

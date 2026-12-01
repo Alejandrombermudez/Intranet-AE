@@ -51,6 +51,8 @@ export const PUEDE = {
    * Lo propio de cada quien va por «Mi perfil», con su sola sesión.
    */
   talentoHumano: (p: PerfilSesion) => p.department === 'Financiero' || p.department === 'Ejecutivo',
+  /** Panel directivo de proyectos (/api/directivo): verlo y editarlo. */
+  directivo: (p: PerfilSesion) => p.is_admin || p.department === 'Ejecutivo',
   /** Enviar a campo / cancelar / subir zonas: los tres equipos que tocan el predio. */
   procesoPredio: (p: PerfilSesion) => p.is_admin || ['Juridica', 'RAS', 'SIG'].includes(p.department ?? ''),
   /** Lectura transversal (tablero, reporte, SIG): cualquiera con acceso a la intranet. */

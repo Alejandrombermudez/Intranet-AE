@@ -65,9 +65,9 @@ export const DEPARTAMENTOS: Departamento[] = [
   },
   {
     id: 'Ejecutivo',
-    nombre: 'Ejecutivo',
+    nombre: 'Directivo',
     ruta: '/intranet/ejecutivo',
-    que: 'Sesiones e indicaciones del equipo directivo, con su seguimiento.',
+    que: 'Los proyectos de la organización: qué son, en qué van, qué falta y los documentos que los sustentan.',
   },
   {
     // Tecnología es el mapa del sistema: el proceso, las aplicaciones y la bitácora.

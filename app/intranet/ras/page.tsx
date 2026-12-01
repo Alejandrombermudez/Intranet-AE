@@ -4,10 +4,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import {
-  Leaf, ShieldCheck, ChevronRight, Loader2, Pencil, ClipboardCheck, CheckCircle2, CalendarDays, Flower2,
+  Leaf, ShieldCheck, ChevronRight, Loader2, Pencil, ClipboardCheck, CheckCircle2, Flower2,
 } from 'lucide-react'
 import { Cabecera, Cargando } from '@/app/components/marca'
-import { MisSesiones } from '@/app/components/MisSesiones'
 
 const PRIMARY = '#2f3f32'
 
@@ -118,9 +117,7 @@ function CompletitudList<T extends { id: string; nombre_propietario: string; mun
 export default function RASHubPage() {
   const router = useRouter()
   const [authReady, setAuthReady] = useState(false)
-  const [activeTab, setActiveTab] = useState<'modulos' | 'completitud' | 'mis-sesiones'>('modulos')
-  const [token, setToken] = useState<string | null>(null)
-  const [myProfileId, setMyProfileId] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<'modulos' | 'completitud'>('modulos')
   const [loadingComp, setLoadingComp] = useState(false)
   const [rasFamilias, setRasFamilias] = useState<RasFamilia[]>([])
   const [compLoaded, setCompLoaded] = useState(false)
@@ -131,7 +128,6 @@ export default function RASHubPage() {
       if (!user) { router.push('/'); return }
       // Obtener access_token para las API routes del módulo
       const { data: { session } } = await supabase.auth.getSession()
-      setToken(session?.access_token ?? null)
       // Usar /api/users/me (service_role) — evita restricciones de schemas expuestos en PostgREST
       let profile: { id: string; is_admin: boolean; department: string | null } | null = null
       if (session?.access_token) {
@@ -141,7 +137,6 @@ export default function RASHubPage() {
         if (res.ok) profile = await res.json()
       }
       if (!profile?.is_admin && profile?.department !== 'RAS') { router.push('/'); return }
-      if (profile?.id) setMyProfileId(profile.id)
       setAuthReady(true)
     }
     init()
@@ -197,15 +192,6 @@ export default function RASHubPage() {
                 : 'border-transparent text-stone-400 hover:text-stone-700'
             }`}>
             <ClipboardCheck size={14} /> Completitud
-          </button>
-          <button
-            onClick={() => setActiveTab('mis-sesiones')}
-            className={`flex items-center gap-1.5 pb-3 px-2 text-sm font-bold border-b-2 transition-colors ${
-              activeTab === 'mis-sesiones'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-stone-400 hover:text-stone-700'
-            }`}>
-            <CalendarDays size={14} /> Mis Sesiones
           </button>
         </div>
 
@@ -282,11 +268,6 @@ export default function RASHubPage() {
               />
             )}
           </div>
-        )}
-
-        {/* ── Panel Mis Sesiones ── */}
-        {activeTab === 'mis-sesiones' && token && myProfileId && (
-          <MisSesiones token={token} myProfileId={myProfileId} />
         )}
 
       </main>

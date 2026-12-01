@@ -6,13 +6,12 @@ import { supabase } from '@/lib/supabase'
 import { fetchConSesion } from '@/lib/fetch-sesion'
 import type { UserProfile } from '@/lib/types'
 import type { User } from '@supabase/supabase-js'
-import { MisSesiones } from '@/app/components/MisSesiones'
 import { Cabecera, Cargando, Pestanas, Seccion, type Pestana } from '@/app/components/marca'
 import { NOMBRES_DEPARTAMENTO, RUTA_MODULO } from '@/lib/departamentos'
 import {
   ShieldCheck, Shield, Pencil, Check, X,
   Users, Loader2, AlertCircle, AlertTriangle, BarChart2, ImageOff, Construction,
-  Leaf, ArrowRight, Filter, CalendarDays, ChevronDown,
+  Leaf, ArrowRight, Filter, CalendarDays, ChevronDown, Briefcase,
   Link2, Copy, CheckCheck, FileSpreadsheet, FileDown, BarChart3, Trash2, Sprout,
   Map as MapIcon,
 } from 'lucide-react'
@@ -602,8 +601,7 @@ export default function IntranetPage() {
   const [loading, setLoading] = useState(true)
   const [editingEmail, setEditingEmail] = useState<string | null>(null)
   const [toast, setToast] = useState<{ type: 'ok' | 'error'; msg: string } | null>(null)
-  const [activeTab, setActiveTab] = useState<'usuarios' | 'modulo' | 'mis-sesiones'>('usuarios')
-  const [token, setToken] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<'usuarios' | 'modulo'>('usuarios')
   /** Se abrió con ?modulo=financiero (desde «Tratamiento de datos» del módulo administrativo). */
   const [verFinanciero, setVerFinanciero] = useState(false)
 
@@ -625,7 +623,6 @@ export default function IntranetPage() {
       if (!user) { router.push('/'); return }
       // Obtener el access_token para las API routes (no modifica el flujo de auth)
       const { data: { session } } = await supabase.auth.getSession()
-      setToken(session?.access_token ?? null)
 
       // Usar /api/users/me (service_role) — evita restricciones de schemas expuestos en PostgREST
       let profile: { id: string; is_admin: boolean; department: string | null } | null = null
@@ -701,6 +698,9 @@ export default function IntranetPage() {
         // se ofrecen a cualquier admin. Quien tiene ese departamento asignado
         // ya entra por su propia pestaña. Tecnología: hoy nadie tiene ese
         // departamento, y sin esta pestaña nadie llegaría al mapa del sistema.
+        ...(dept !== 'Ejecutivo'
+          ? [{ id: 'directivo', label: 'Directivo', icono: <Briefcase size={13} />, href: RUTA_MODULO.Ejecutivo }]
+          : []),
         ...(dept !== 'Reporte'
           ? [{ id: 'reporte', label: 'Reporte', icono: <Sprout size={13} />, href: RUTA_MODULO.Reporte }]
           : []),
@@ -712,8 +712,6 @@ export default function IntranetPage() {
       ? [
           { id: 'modulo', label: dept, icono: <BarChart2 size={13} />,
             activa: activeTab === 'modulo', onClick: () => setActiveTab('modulo') },
-          { id: 'mis-sesiones', label: 'Mis sesiones', icono: <CalendarDays size={13} />,
-            activa: activeTab === 'mis-sesiones', onClick: () => setActiveTab('mis-sesiones') },
         ]
       : []
 
@@ -789,11 +787,6 @@ export default function IntranetPage() {
         {activeTab === 'modulo' && !verFinanciero && myProfile?.department &&
           myProfile.department !== 'Financiero' && myProfile.department !== 'RAS' && (
           <ModuloEnConstruccion department={myProfile.department} />
-        )}
-
-        {/* ── Tab Mis Sesiones (usuarios no-admin) ── */}
-        {activeTab === 'mis-sesiones' && token && myProfile?.id && (
-          <MisSesiones token={token} myProfileId={myProfile.id} />
         )}
 
       </main>

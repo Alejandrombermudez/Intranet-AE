@@ -17,6 +17,7 @@
     "@turf/area": "^7.3.5",
     "@turf/boolean-intersects": "^7.3.5",
     "@types/qrcode": "^1.5.5",
+    "docx-preview": "^0.4.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "jsqr": "^1.4.0",
