@@ -61,7 +61,7 @@ const aSlug = (nombre: string) =>
  */
 export async function POST(req: NextRequest) {
   const supabase = createServerSupabaseClient()
-  const sesion = await exigirSesion(req, supabase, PUEDE.directivo)
+  const sesion = await exigirSesion(req, supabase, PUEDE.proyectos)
   if (!sesion.ok) return sesion.respuesta
   const email = sesion.perfil.email
 

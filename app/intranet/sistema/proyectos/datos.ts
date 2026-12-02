@@ -7,10 +7,14 @@ import { fetchConSesion } from '@/lib/fetch-sesion'
 import { BUCKET_DIRECTIVO, TAMANO_MAXIMO, tipoDeArchivo } from '@/lib/directivo'
 
 /**
- * Deja pasar a administradores y al departamento Ejecutivo. Es solo para no
- * mostrar una pantalla vacía: quien decide de verdad es la API (PUEDE.directivo).
+ * Deja pasar a administradores y al departamento Tecnología. Es solo para no
+ * mostrar una pantalla vacía: quien decide de verdad es la API (PUEDE.proyectos).
+ *
+ * Hasta el 2026-12-02 este panel era el de Directivo. El usuario lo pasó a
+ * Tecnología porque el detalle técnico le sirve a él; Directivo ve ahora un
+ * resumen calculado de la base (/intranet/ejecutivo).
  */
-export function useAccesoDirectivo(): boolean {
+export function useAccesoProyectos(): boolean {
   const router = useRouter()
   const [acceso, setAcceso] = useState(false)
   useEffect(() => {
@@ -20,7 +24,7 @@ export function useAccesoDirectivo(): boolean {
       if (!user) { router.push('/'); return }
       const r = await fetchConSesion('/api/users/me')
       const perfil = r.ok ? await r.json() : null
-      if (!perfil?.is_admin && perfil?.department !== 'Ejecutivo') { router.push('/intranet'); return }
+      if (!perfil?.is_admin && perfil?.department !== 'Tecnología') { router.push('/intranet'); return }
       if (vivo) setAcceso(true)
     }
     revisar()

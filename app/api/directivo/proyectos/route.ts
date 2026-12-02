@@ -9,7 +9,7 @@ const faltaTabla = (e: { code?: string } | null) => !!e && ['PGRST205', '42P01']
 /** GET /api/directivo/proyectos — los proyectos con sus conteos. */
 export async function GET(req: NextRequest) {
   const supabase = createServerSupabaseClient()
-  const sesion = await exigirSesion(req, supabase, PUEDE.directivo)
+  const sesion = await exigirSesion(req, supabase, PUEDE.proyectos)
   if (!sesion.ok) return sesion.respuesta
 
   const { data, error } = await supabase.schema('ejecutivo').from('proyectos')

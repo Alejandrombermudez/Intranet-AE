@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase'
 import type { Pulso } from '@/app/api/sistema/pulso/route'
 import { Boton, Cabecera, Cargando, Pestanas } from '@/app/components/marca'
 import { MapaSistema, type Vista } from './mapa-vista'
-import { BookOpen, Crosshair, KeyRound, LayoutGrid, RotateCcw, Sparkles } from 'lucide-react'
+import { BookOpen, Crosshair, FolderOpen, KeyRound, LayoutGrid, RotateCcw, Sparkles } from 'lucide-react'
 
 export default function SistemaPage() {
   const router = useRouter()
@@ -91,6 +91,10 @@ export default function SistemaPage() {
             </Boton>
           )}
           {/* Solo administradores: la página vuelve a comprobarlo y la API también. */}
+          {/* El panel de proyectos (puntos, observaciones y documentos). Era de Directivo hasta el 2026-12-02. */}
+          <Boton variante="claro" href="/intranet/sistema/proyectos" icono={<FolderOpen size={13} />}>
+            Proyectos
+          </Boton>
           <Boton variante="claro" href="/intranet/sistema/usuarios-geovisor" icono={<KeyRound size={13} />}>
             Usuarios del geovisor
           </Boton>

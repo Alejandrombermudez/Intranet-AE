@@ -11,7 +11,15 @@
 -- PENDIENTE — ejecutar en Supabase → SQL Editor
 -- ════════════════════════════════════════════════════════════
 
+-- ── PENDIENTE (2026-12-02)  migration_productos_predio.sql ───────────────────
+--             ejecutivo.predio_productos: Contrato LA y Plan de Restauración de cada
+--             predio, para los botones del avance de Ley del Árbol (/intranet/ejecutivo).
+--             Sin correrla la tabla de Directivo funciona igual, sin botones de subir.
+--             Verificar: GET /rest/v1/predio_productos con Accept-Profile: ejecutivo
+--             y la service_role responde [] (no PGRST205).
+
 -- (Nada pendiente de la app de campo.)
+
 
 -- ════════════════════════════════════════════════════════════
 -- HISTORIAL — ya ejecutado en producción

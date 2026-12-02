@@ -6,7 +6,7 @@ import type { ProyectoCompleto } from '@/lib/directivo'
 /** GET /api/directivo/proyectos/[slug] — el proyecto entero, sin lo archivado. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const supabase = createServerSupabaseClient()
-  const sesion = await exigirSesion(req, supabase, PUEDE.directivo)
+  const sesion = await exigirSesion(req, supabase, PUEDE.proyectos)
   if (!sesion.ok) return sesion.respuesta
 
   const { slug } = await params

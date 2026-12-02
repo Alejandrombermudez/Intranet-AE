@@ -15,6 +15,7 @@ import { Aviso, Boton, Cabecera, Cargando } from '@/app/components/marca'
 import { esPreregistroPredio, faltantesPredio } from '@/lib/preregistro'
 import { descargarReportes, type ModoReporte } from '@/lib/reporte-juridico'
 import ModalReporte from '@/app/components/ModalReporte'
+import ContratoLeyArbol from '@/app/components/ContratoLeyArbol'
 import { fetchParametrosHoja1, nombreParametro, type Parametro } from '@/lib/parametros'
 
 function label(v: unknown) {
@@ -331,6 +332,9 @@ export default function AliadoDetailPage() {
             </div>
           )}
         </section>
+
+        {/* El contrato con el propietario (Ley del Árbol): lo descarga Directivo. */}
+        {aliado.tipo_proyecto === 'ley_arbol' && <ContratoLeyArbol predioId={aliado.id} />}
 
         {/* HOJA 2 — el folio va primero: es el filtro barato. */}
         <section className="bg-white rounded-2xl border border-stone-100 p-5">

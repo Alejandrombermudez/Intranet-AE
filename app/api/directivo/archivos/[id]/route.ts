@@ -6,7 +6,7 @@ import { BUCKET_DIRECTIVO } from '@/lib/directivo'
 /** GET /api/directivo/archivos/[id de la versión] — enlace de 10 minutos para verla. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const supabase = createServerSupabaseClient()
-  const sesion = await exigirSesion(req, supabase, PUEDE.directivo)
+  const sesion = await exigirSesion(req, supabase, PUEDE.proyectos)
   if (!sesion.ok) return sesion.respuesta
 
   const { id } = await params

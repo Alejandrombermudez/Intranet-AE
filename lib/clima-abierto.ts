@@ -130,7 +130,7 @@ export async function consultarCeldas(ids: string[]): Promise<Celdas> {
 }
 
 /** Lo mismo con caché de tres días (la clave incluye la lista de puntos). */
-const consultarCeldasCache = unstable_cache(consultarCeldas, ['clima-open-meteo-v1'], { revalidate: 3 * 24 * 3600 })
+export const consultarCeldasCache = unstable_cache(consultarCeldas, ['clima-open-meteo-v1'], { revalidate: 3 * 24 * 3600 })
 
 export async function climaPorArbol(arboles: ArbolUbicable[], consultar: (ids: string[]) => Promise<Celdas> = consultarCeldasCache): Promise<ClimaAbierto> {
   // Árbol sin coordenada: la del centro de los demás árboles de su predio.

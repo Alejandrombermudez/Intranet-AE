@@ -51,8 +51,17 @@ export const PUEDE = {
    * Lo propio de cada quien va por «Mi perfil», con su sola sesión.
    */
   talentoHumano: (p: PerfilSesion) => p.department === 'Financiero' || p.department === 'Ejecutivo',
-  /** Panel directivo de proyectos (/api/directivo): verlo y editarlo. */
+  /**
+   * Panel de proyectos (/api/directivo/proyectos, acciones y archivos): verlo y
+   * editarlo. Desde el 2026-12-02 es de Tecnología; antes era de Directivo.
+   */
+  proyectos: (p: PerfilSesion) => p.is_admin || p.department === 'Tecnología',
+  /** Avance de Ley del Árbol por predio (/intranet/ejecutivo, /api/directivo/ley-arbol). */
   directivo: (p: PerfilSesion) => p.is_admin || p.department === 'Ejecutivo',
+  /** Descargar el contrato Ley del Árbol de un predio: Directivo y Jurídica. */
+  verContratoLA: (p: PerfilSesion) => p.is_admin || p.department === 'Ejecutivo' || p.department === 'Juridica',
+  /** Cargar el contrato Ley del Árbol con el propietario: lo hace Jurídica, en la ficha del predio. */
+  cargarContratoLA: (p: PerfilSesion) => p.is_admin || p.department === 'Juridica',
   /** Enviar a campo / cancelar / subir zonas: los tres equipos que tocan el predio. */
   procesoPredio: (p: PerfilSesion) => p.is_admin || ['Juridica', 'RAS', 'SIG'].includes(p.department ?? ''),
   /** Lectura transversal (tablero, reporte, SIG): cualquiera con acceso a la intranet. */

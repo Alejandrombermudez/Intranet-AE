@@ -67,14 +67,14 @@ export const DEPARTAMENTOS: Departamento[] = [
     id: 'Ejecutivo',
     nombre: 'Directivo',
     ruta: '/intranet/ejecutivo',
-    que: 'Los proyectos de la organización: qué son, en qué van, qué falta y los documentos que los sustentan.',
+    que: 'Avance de Ley del Árbol por predio, calculado de la base, con el contrato y el plan de cada uno.',
   },
   {
     // Tecnología es el mapa del sistema: el proceso, las aplicaciones y la bitácora.
     id: 'Tecnología',
     nombre: 'Tecnología',
     ruta: '/intranet/sistema',
-    que: 'El mapa del sistema: el proceso, las aplicaciones, los conteos y la bitácora.',
+    que: 'El mapa del sistema (proceso, aplicaciones, conteos y bitácora) y el panel de proyectos.',
   },
   {
     // Administrativa, financiera, talento humano y logística las hace el mismo

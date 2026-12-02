@@ -17,7 +17,7 @@ import {
   ACEPTA, ESTADOS, IDS_ESTADO, IDS_TIPO, SECCIONES, TIPOS_DOCUMENTO, fechaCorta,
   type Documento, type Observacion, type ProyectoCompleto, type Punto, type Seccion, type SeccionPuntos,
 } from '@/lib/directivo'
-import { accionDirectivo, leerDirectivo, subirArchivo, useAccesoDirectivo } from '../datos'
+import { accionDirectivo, leerDirectivo, subirArchivo, useAccesoProyectos } from '../datos'
 import { Campo, Ventana, claseCampo } from '../formularios'
 import VisorDocumento from '../VisorDocumento'
 
@@ -33,7 +33,7 @@ const esSeccion = (s: string | null): s is Seccion => SECCIONES.some((x) => x.id
 
 export default function ProyectoPage() {
   const { slug } = useParams<{ slug: string }>()
-  const acceso = useAccesoDirectivo()
+  const acceso = useAccesoProyectos()
   const [proyecto, setProyecto] = useState<ProyectoCompleto | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [seccion, setSeccion] = useState<Seccion>('consiste')
@@ -81,7 +81,7 @@ export default function ProyectoPage() {
   if (!proyecto) {
     return (
       <div className="min-h-screen bg-papel">
-        <Cabecera compacta ancho="estrecho" volver={{ href: '/intranet/ejecutivo', label: 'Proyectos' }} titulo="Proyecto" />
+        <Cabecera compacta ancho="estrecho" volver={{ href: '/intranet/sistema/proyectos', label: 'Proyectos' }} titulo="Proyecto" />
         <Contenido ancho="estrecho"><Aviso tono="arcilla">{error}</Aviso></Contenido>
       </div>
     )
@@ -97,7 +97,7 @@ export default function ProyectoPage() {
       <Cabecera
         compacta
         ancho="estrecho"
-        volver={{ href: '/intranet/ejecutivo', label: 'Proyectos' }}
+        volver={{ href: '/intranet/sistema/proyectos', label: 'Proyectos' }}
         modulo="Proyecto"
         titulo={proyecto.nombre}
         descripcion={proyecto.resumen}
