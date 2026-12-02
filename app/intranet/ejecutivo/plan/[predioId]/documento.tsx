@@ -9,8 +9,9 @@
 import type { ReactNode } from 'react'
 import {
   DECRETOS_AREAS_VIDA, DENSIDAD_HA, DISTANCIAMIENTO, deSitios, enfoque, nombreMes, parcelas, sinTildes, texto, unicas,
-  type PlanPredio, type SitioPlan,
+  type PlanPredio,
 } from '@/lib/plan-restauracion'
+import { MapaPlan } from './mapa'
 
 const ha2 = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -44,36 +45,6 @@ function Ficha({ filas }: { filas: [string, ReactNode][] }) {
         ))}
       </tbody>
     </table>
-  )
-}
-
-/** Los polígonos del predio en un SVG sencillo (sin mapa base: el satelital va en el Anexo 1). */
-function Mapa({ sitios }: { sitios: SitioPlan[] }) {
-  const pts = sitios.flatMap((s) => s.anillos.flat())
-  if (pts.length === 0) return <Falta>polígonos de los sitios de siembra</Falta>
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const k = Math.cos(((y0 + y1) / 2) * Math.PI / 180) // grados de longitud más cortos que los de latitud
-  const ancho = Math.max((x1 - x0) * k, (y1 - y0), 1e-6)
-  const W = 520, H = 340, m = 24
-  const esc = Math.min((W - 2 * m) / ((x1 - x0) * k || ancho), (H - 2 * m) / ((y1 - y0) || ancho))
-  const px = (p: [number, number]) => [m + (p[0] - x0) * k * esc, H - m - (p[1] - y0) * esc] as const
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[560px] rounded-xl border border-linea bg-white">
-      {sitios.map((s) => (
-        <g key={s.id}>
-          {s.anillos.map((a, i) => (
-            <polygon key={i} points={a.map((p) => px(p).join(',')).join(' ')}
-              className="fill-bosque/25 stroke-bosque" strokeWidth={1.5} />
-          ))}
-          {s.lat !== null && s.lon !== null && (() => {
-            const [x, y] = px([s.lon, s.lat])
-            return <text x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="fill-bosque font-display text-[13px] font-semibold">{s.numero}</text>
-          })()}
-        </g>
-      ))}
-      <text x={W - m} y={m} textAnchor="end" className="fill-suave text-[11px]">N ↑</text>
-    </svg>
   )
 }
 
@@ -164,7 +135,9 @@ export function DocumentoPlan({ plan }: { plan: PlanPredio }) {
       ) : <p><Falta>decreto de Áreas de Vida del municipio {predio.municipio ?? ''}</Falta></p>}
 
       <Sub n="1.4">Representación cartográfica</Sub>
-      <Mapa sitios={sitios} />
+      {sitios.some((s) => s.anillos.length > 0)
+          ? <MapaPlan sitios={sitios} predio={predio.nombre} />
+          : <Falta>polígonos de los sitios de siembra</Falta>}
 
       <Titulo n="2">Objetivos y alcance del programa</Titulo>
       <Sub n="2.1">Objetivo general</Sub>

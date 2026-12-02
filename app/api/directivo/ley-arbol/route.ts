@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { exigirSesion, PUEDE } from '@/lib/auth-api'
 import { avanceBio, avanceSocio } from '@/lib/avance-encuestas'
-import { PRIORIZADOS_EXCEL, type FilaLeyArbol, type Producto, type Semaforo, type TipoProducto } from '@/lib/ley-arbol-avance'
+import { PRIORIZADOS_EXCEL, type DetalleAnalisis, type FilaLeyArbol, type Producto, type Semaforo, type TipoProducto } from '@/lib/ley-arbol-avance'
 
 const LEY = 'ley_arbol'
 type Fila = Record<string, unknown>
@@ -38,6 +38,24 @@ const DOCUMENTOS: [string, string][] = [
   ['recibo_predial_url', 'recibo predial'],
   ['manifestacion_url', 'manifestación de interés'],
 ]
+
+/** Las banderas que jurídica marcó en el análisis, en palabras. */
+function detalleAnalisis(aj: Fila): DetalleAnalisis {
+  const banderas: string[] = []
+  const conDesc = (campo: string, nombre: string) => {
+    if (aj[campo] === true) banderas.push(aj[`${campo}_desc`] ? `${nombre}: ${String(aj[`${campo}_desc`])}` : nombre)
+  }
+  if (aj.falsa_tradicion === true) banderas.push('Falsa tradición')
+  conDesc('procesos_judiciales', 'Procesos judiciales')
+  conDesc('medidas_cautelares', 'Medidas cautelares')
+  conDesc('liquidaciones', 'Liquidaciones')
+  conDesc('sucesiones', 'Sucesiones')
+  for (const [campo, entidad] of [['concepto_ant', 'ANT'], ['concepto_urt', 'URT'], ['concepto_pnn', 'PNN']]) {
+    if (aj[campo]) banderas.push(`Concepto ${entidad}: ${String(aj[campo])}`)
+  }
+  const obs = typeof aj.observaciones === 'string' ? aj.observaciones.trim() : ''
+  return { observaciones: obs || null, banderas, fecha: (aj.updated_at as string) ?? null }
+}
 
 /**
  * GET /api/directivo/ley-arbol — una fila por predio de Ley del Árbol, todo
@@ -103,7 +121,9 @@ export async function GET(req: NextRequest) {
       porPartes((p) => juridica.from('debida_diligencia')
         .select('predio_id, estado, cedula_url, certificado_tradicion_url, recibo_predial_url, manifestacion_url, updated_at')
         .in('predio_id', p)),
-      porPartes((p) => juridica.from('analisis_juridico').select('predio_id, semaforo, updated_at').in('predio_id', p)),
+      porPartes((p) => juridica.from('analisis_juridico')
+        .select('predio_id, semaforo, observaciones, falsa_tradicion, procesos_judiciales, procesos_judiciales_desc, medidas_cautelares, medidas_cautelares_desc, liquidaciones, liquidaciones_desc, sucesiones, sucesiones_desc, concepto_ant, concepto_urt, concepto_pnn, updated_at')
+        .in('predio_id', p)),
       porPartes((p) => juridica.from('alertas').select('predio_id, titulo').eq('estado', 'abierta').in('predio_id', p)),
     ])
 
@@ -165,7 +185,9 @@ export async function GET(req: NextRequest) {
         sitios: sitios.length,
         ha: Math.round(ha * 100) / 100,
         docs_completos: !!d && faltan.length === 0,
+        docs_faltan: d ? faltan : ['la ficha de jurídica (no está abierta)'],
         analisis: semaforo,
+        analisis_detalle: aj ? detalleAnalisis(aj) : null,
         comentarios,
         contrato: productos.get(`${id}:contrato` satisfies `${string}:${TipoProducto}`) ?? null,
         plan: productos.get(`${id}:plan` satisfies `${string}:${TipoProducto}`) ?? null,

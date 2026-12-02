@@ -14,14 +14,14 @@
  * documentos); pasó a Tecnología, en /intranet/sistema/proyectos.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Download, FileText, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { fetchConSesion } from '@/lib/fetch-sesion'
 import { Aviso, Cabecera, Cargando, Contenido, Pestanas, Vacio } from '@/app/components/marca'
-import { porcentaje, type FilaLeyArbol, type Producto, type Semaforo } from '@/lib/ley-arbol-avance'
+import { porcentaje, SIGNIFICADO_SEMAFORO, type FilaLeyArbol, type Producto, type Semaforo } from '@/lib/ley-arbol-avance'
 import { descargarContrato } from '@/app/components/ContratoLeyArbol'
 
 const COLOR_SEMAFORO: Record<Semaforo, string> = {
@@ -112,7 +112,7 @@ export default function DirectivoPage() {
         )}
         {filas && filas.length === 0 && <Vacio>Ningún predio está marcado como Ley del Árbol.</Vacio>}
         {filas && visibles.length > 0 && (
-          <Tabla filas={visibles} totalHa={totalHa} numeroExcel={vista === 'priorizados'} />
+          <><LeyendaSemaforo /><Tabla filas={visibles} totalHa={totalHa} numeroExcel={vista === 'priorizados'} /></>
         )}
         <p className="mt-5 text-[12px] leading-relaxed text-tenue">
           «Priorizados del Excel»: los predios de «Ley del Árbol_avances», en su orden y con su N° (lista fija por ahora). «Todos»: además, los que jurídica clasificó como Ley del Árbol y los que tienen un sitio de Ley del Árbol.
@@ -123,6 +123,104 @@ export default function DirectivoPage() {
         </p>
       </Contenido>
     </div>
+  )
+}
+
+/** Lo que significa cada color, arriba de la tabla. */
+function LeyendaSemaforo() {
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-suave">
+      <span className="font-medium text-tinta">Análisis jurídico:</span>
+      {(Object.keys(SIGNIFICADO_SEMAFORO) as Semaforo[]).map((k) => (
+        <span key={k} className="inline-flex items-center gap-1.5">
+          <span className={`h-2.5 w-2.5 rounded-full ${COLOR_SEMAFORO[k]}`} />
+          {SIGNIFICADO_SEMAFORO[k].texto.split(':')[0]}
+        </span>
+      ))}
+      <span className="text-tenue">· Toca el punto o el «No» para ver el porqué.</span>
+    </div>
+  )
+}
+
+/**
+ * Una ventanita que se abre al tocar el botón y dice el porqué. Va con posición
+ * fija (no dentro de la tabla): la tabla corta lo que se sale de ella.
+ */
+function Detalle({ boton, titulo, children }: { boton: ReactNode; titulo: string; children: ReactNode }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const caja = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ x: number; y: number; arriba: boolean } | null>(null)
+  useEffect(() => {
+    if (!pos) return
+    const fuera = (e: PointerEvent) => {
+      if (caja.current?.contains(e.target as Node) || ref.current?.contains(e.target as Node)) return
+      setPos(null)
+    }
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(null) }
+    // Al mover la página o la tabla la ventana quedaría flotando lejos de su celda.
+    const mover = (e: Event) => { if (!caja.current?.contains(e.target as Node)) setPos(null) }
+    window.addEventListener('pointerdown', fuera)
+    window.addEventListener('keydown', tecla)
+    window.addEventListener('scroll', mover, true)
+    return () => {
+      window.removeEventListener('pointerdown', fuera)
+      window.removeEventListener('keydown', tecla)
+      window.removeEventListener('scroll', mover, true)
+    }
+  }, [pos])
+  const abrir = () => {
+    if (pos) { setPos(null); return }
+    const r = ref.current!.getBoundingClientRect()
+    const arriba = r.bottom > window.innerHeight - 300
+    setPos({ x: Math.min(Math.max(r.left + r.width / 2, 170), window.innerWidth - 170), y: arriba ? r.top - 8 : r.bottom + 8, arriba })
+  }
+  return (
+    <>
+      <button ref={ref} type="button" onClick={abrir} aria-expanded={!!pos}>{boton}</button>
+      {pos && (
+        <div ref={caja} role="dialog" aria-label={titulo}
+          style={{ left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.arriba ? '-100%' : '0'})` }}
+          className="fixed z-50 w-[340px] max-w-[90vw] cursor-auto rounded-2xl border border-linea bg-white p-4 text-left text-[12.5px] leading-relaxed text-tinta shadow-lg">
+          <p className="mb-2 font-display text-[13px] font-semibold">{titulo}</p>
+          {children}
+        </div>
+      )}
+    </>
+  )
+}
+
+function Analisis({ fila: f }: { fila: FilaLeyArbol }) {
+  if (!f.analisis) {
+    return (
+      <Detalle titulo="Sin análisis jurídico" boton={<span className="text-tenue underline decoration-dotted underline-offset-2">No</span>}>
+        <p>Jurídica todavía no ha hecho el análisis del predio (HOJA 2 de su ficha): tradición, procesos, medidas cautelares y conceptos de ANT, URT y PNN.</p>
+      </Detalle>
+    )
+  }
+  const sig = SIGNIFICADO_SEMAFORO[f.analisis], d = f.analisis_detalle
+  return (
+    <Detalle titulo={`Análisis jurídico en ${sig.nombre.toLowerCase()}`}
+      boton={<span className="inline-flex items-center gap-1.5 underline decoration-dotted underline-offset-2">
+        <span className={`h-2.5 w-2.5 rounded-full ${COLOR_SEMAFORO[f.analisis]}`} /> Sí
+      </span>}>
+      <p className="mb-2 flex items-start gap-1.5">
+        <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${COLOR_SEMAFORO[f.analisis]}`} />
+        <span>{sig.texto}</span>
+      </p>
+      {d?.banderas.length ? (
+        <>
+          <p className="mt-1 font-medium">Lo que marcó jurídica:</p>
+          <ul className="mb-2 list-disc space-y-0.5 pl-4">{d.banderas.map((b) => <li key={b}>{b}</li>)}</ul>
+        </>
+      ) : null}
+      <p className="mt-1 font-medium">Observaciones de jurídica:</p>
+      <p className="max-h-56 overflow-y-auto whitespace-pre-line text-suave">{d?.observaciones ?? 'Jurídica no dejó observaciones.'}</p>
+      {d?.fecha && (
+        <p className="mt-2 text-[11px] text-tenue">
+          Análisis del {new Date(d.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' })}.
+        </p>
+      )}
+    </Detalle>
   )
 }
 
@@ -225,14 +323,15 @@ function Tabla({ filas, totalHa, numeroExcel }: { filas: FilaLeyArbol[]; totalHa
               <td className={`${td} text-center tabular-nums`}>
                 {f.sitios > 0 ? f.ha.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : <span className="text-tenue">—</span>}
               </td>
-              <td className={`${td} text-center`}><SiNo si={f.docs_completos} /></td>
               <td className={`${td} text-center`}>
-                {f.analisis
-                  ? <span className="inline-flex items-center gap-1.5" title={`Semáforo ${f.analisis}`}>
-                      <span className={`h-2.5 w-2.5 rounded-full ${COLOR_SEMAFORO[f.analisis]}`} /> Sí
-                    </span>
-                  : <SiNo si={false} />}
+                {f.docs_completos ? <SiNo si /> : (
+                  <Detalle titulo="Documentos legales incompletos" boton={<span className="text-tenue underline decoration-dotted underline-offset-2">No</span>}>
+                    <p className="mb-1.5">Falta en jurídica:</p>
+                    <ul className="list-disc space-y-0.5 pl-4">{f.docs_faltan.map((d) => <li key={d}>{d}</li>)}</ul>
+                  </Detalle>
+                )}
               </td>
+              <td className={`${td} text-center`}><Analisis fila={f} /></td>
               <td className={`${td} min-w-[240px] text-[12.5px] leading-snug text-suave`}>{f.comentarios.join(' ') || '—'}</td>
               <td className={`${td} text-center`}><Contrato producto={f.contrato} /></td>
               {/* El plan no se sube: se arma de la base con la plantilla de Corpoamazonia. */}

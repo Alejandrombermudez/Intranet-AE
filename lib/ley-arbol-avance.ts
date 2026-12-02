@@ -30,7 +30,24 @@ export const PRIORIZADOS_EXCEL: string[] = [
   '162cb9df-db4e-4b9b-ad40-2601ecef6822', '7afa36c9-0f38-4b2e-8caa-a06e63237c9b', '86016236-de66-4a6d-a105-93662c417bbf',
 ]
 
-export type Semaforo ='verde' | 'amarillo' | 'naranja' | 'rojo'
+export type Semaforo = 'verde' | 'amarillo' | 'naranja' | 'rojo'
+
+/** Lo que significa cada color del análisis jurídico (HOJA 2 de la ficha del predio). */
+export const SIGNIFICADO_SEMAFORO: Record<Semaforo, { nombre: string; texto: string }> = {
+  verde: { nombre: 'Verde', texto: 'Sin observaciones: el predio puede seguir.' },
+  amarillo: { nombre: 'Amarillo', texto: 'Observaciones menores: sigue, con seguimiento de jurídica.' },
+  naranja: { nombre: 'Naranja', texto: 'Observaciones importantes: lo tiene que revisar el comité antes de seguir.' },
+  rojo: { nombre: 'Rojo', texto: 'No procede: el predio queda rechazado.' },
+}
+
+/** El porqué del semáforo, tal como lo dejó jurídica en el análisis. */
+export interface DetalleAnalisis {
+  /** «Observaciones generales» del análisis: casi siempre ahí está el motivo. */
+  observaciones: string | null
+  /** Lo que el análisis marcó: procesos judiciales, medidas cautelares, conceptos ANT/URT/PNN… */
+  banderas: string[]
+  fecha: string | null
+}
 export type TipoProducto = 'contrato' | 'plan'
 
 export interface Producto { id: string; nombre: string; fecha: string }
@@ -51,8 +68,11 @@ export interface FilaLeyArbol {
   sitios: number
   ha: number
   docs_completos: boolean
+  /** Documentos de jurídica que faltan para «Doc. legal completos». */
+  docs_faltan: string[]
   /** Semáforo del análisis jurídico; null si no se ha analizado. */
   analisis: Semaforo | null
+  analisis_detalle: DetalleAnalisis | null
   comentarios: string[]
   contrato: Producto | null
   plan: Producto | null
