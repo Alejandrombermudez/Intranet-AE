@@ -14,7 +14,7 @@
  * documentos); pasó a Tecnología, en /intranet/sistema/proyectos.
  */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Download, FileText, Loader2 } from 'lucide-react'
@@ -23,6 +23,7 @@ import { fetchConSesion } from '@/lib/fetch-sesion'
 import { Aviso, Cabecera, Cargando, Contenido, Pestanas, Vacio } from '@/app/components/marca'
 import { porcentaje, SIGNIFICADO_SEMAFORO, type FilaLeyArbol, type Producto, type Semaforo } from '@/lib/ley-arbol-avance'
 import { descargarContrato } from '@/app/components/ContratoLeyArbol'
+import { Detalle } from './detalle'
 
 const COLOR_SEMAFORO: Record<Semaforo, string> = {
   verde: 'bg-bosque', amarillo: 'bg-ambar', naranja: 'bg-orange-500', rojo: 'bg-red-600',
@@ -139,53 +140,6 @@ function LeyendaSemaforo() {
       ))}
       <span className="text-tenue">· Toca el punto o el «No» para ver el porqué.</span>
     </div>
-  )
-}
-
-/**
- * Una ventanita que se abre al tocar el botón y dice el porqué. Va con posición
- * fija (no dentro de la tabla): la tabla corta lo que se sale de ella.
- */
-function Detalle({ boton, titulo, children }: { boton: ReactNode; titulo: string; children: ReactNode }) {
-  const ref = useRef<HTMLButtonElement>(null)
-  const caja = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ x: number; y: number; arriba: boolean } | null>(null)
-  useEffect(() => {
-    if (!pos) return
-    const fuera = (e: PointerEvent) => {
-      if (caja.current?.contains(e.target as Node) || ref.current?.contains(e.target as Node)) return
-      setPos(null)
-    }
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(null) }
-    // Al mover la página o la tabla la ventana quedaría flotando lejos de su celda.
-    const mover = (e: Event) => { if (!caja.current?.contains(e.target as Node)) setPos(null) }
-    window.addEventListener('pointerdown', fuera)
-    window.addEventListener('keydown', tecla)
-    window.addEventListener('scroll', mover, true)
-    return () => {
-      window.removeEventListener('pointerdown', fuera)
-      window.removeEventListener('keydown', tecla)
-      window.removeEventListener('scroll', mover, true)
-    }
-  }, [pos])
-  const abrir = () => {
-    if (pos) { setPos(null); return }
-    const r = ref.current!.getBoundingClientRect()
-    const arriba = r.bottom > window.innerHeight - 300
-    setPos({ x: Math.min(Math.max(r.left + r.width / 2, 170), window.innerWidth - 170), y: arriba ? r.top - 8 : r.bottom + 8, arriba })
-  }
-  return (
-    <>
-      <button ref={ref} type="button" onClick={abrir} aria-expanded={!!pos}>{boton}</button>
-      {pos && (
-        <div ref={caja} role="dialog" aria-label={titulo}
-          style={{ left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.arriba ? '-100%' : '0'})` }}
-          className="fixed z-50 w-[340px] max-w-[90vw] cursor-auto rounded-2xl border border-linea bg-white p-4 text-left text-[12.5px] leading-relaxed text-tinta shadow-lg">
-          <p className="mb-2 font-display text-[13px] font-semibold">{titulo}</p>
-          {children}
-        </div>
-      )}
-    </>
   )
 }
 
