@@ -25,6 +25,16 @@
 -- HISTORIAL — ya ejecutado en producción
 -- ════════════════════════════════════════════════════════════
 
+-- ── HECHO (2026-12-03, verificado por REST)  migration_campo_usuarios.sql ────
+--             App de Campo (app_campo): entrada con nombre de una lista + PIN de 4
+--             números (siembra.campo_usuarios, campo_usuarios_lista, campo_entrar,
+--             campo_pin_temporal). Víctor Calderón y Oscar Esteban Losada Quintero;
+--             cada uno crea su PIN la primera vez que entra (nadie los reparte).
+--             Olvido: UPDATE ... SET pin_hash = NULL o campo_pin_temporal (§5 del
+--             archivo; los PIN nunca en un archivo). Probada en PGlite (20 de 20).
+--             Verificado: la lista con la key anon trae los dos con tiene_pin=false,
+--             la anon recibe 401 en la tabla y en campo_pin_temporal.
+
 -- ── HECHO (2026-12-01, verificado por REST)  migration_directivo_proyectos.sql ──
 --             Panel directivo de proyectos: seis tablas en ejecutivo.* (solo
 --             service_role) y el bucket privado «directivo». La carga de Ley del
